@@ -69,6 +69,13 @@
 	/* row-gap: calc(0.5 * var(--dxi-popover-spacing)); */
 }
 
+.dxi-popover-group:not([open])::details-content {
+  content-visibility: visible;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 .dxi-popover-group:not([open]) .dxi-popover-note {
 	border-bottom-left-radius: var(--dxi-popover-radius);
 	border-bottom-right-radius: var(--dxi-popover-radius);
