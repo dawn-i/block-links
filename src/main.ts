@@ -2,7 +2,7 @@ import { Editor, MarkdownFileInfo, MarkdownView, Notice, Plugin, TFile, debounce
 import { EditorView } from "@codemirror/view";
 import { BadgeTarget, badgeExtension, lineTarget, refreshEffect, refsForTarget } from "./badge";
 import { LinkIndex } from "./linkIndex";
-import { showPopover } from "./popover";
+import { closePopover, showPopover } from "./popover";
 import { openRenameDialog } from "./rename";
 
 export default class BlockLinksPlugin extends Plugin {
@@ -53,7 +53,8 @@ export default class BlockLinksPlugin extends Plugin {
   }
 
   onunload() {
-    // Obsidian removes editor extensions and events registered through the plugin; nothing else to clean up.
+    // Cleans up in case popover is still open.
+    closePopover();
   }
 
   private refreshEditors() {
