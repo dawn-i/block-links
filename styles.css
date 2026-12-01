@@ -32,18 +32,21 @@
 	border: 1px solid var(--background-modifier-border);
 	border-radius: var(--dxi-popover-radius);
 	box-shadow: var(--shadow-s);
+	display: flex;
+	flex-direction: column;
 	max-height: 50vh;
 	max-width: 75vw;
 	min-width: 240px;
-	overflow-y: auto;
+	overflow: hidden;
 	padding: var(--dxi-popover-spacing);
-	position: absolute;
+	position: fixed;
 	z-index: var(--layer-popover);
 }
 
 .dxi-popover-header {
 	align-items: center;
 	display: flex;
+	flex: none;
 	justify-content: space-between;
 }
 
@@ -58,6 +61,7 @@
 .dxi-popover-subtitle {
 	color: var(--text-faint);
 	font-size: var(--font-ui-smaller);
+	flex: none;
 	margin-bottom: var(--dxi-popover-spacing);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -67,6 +71,8 @@
 .dxi-popover-list {
 	/* display: grid; */
 	/* row-gap: calc(0.5 * var(--dxi-popover-spacing)); */
+	min-height: 0;
+	overflow-y: auto;
 }
 
 .dxi-popover-group:not([open])::details-content {

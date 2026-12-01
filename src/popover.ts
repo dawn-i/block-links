@@ -178,10 +178,43 @@ export async function showPopover(app: App, opts: PopoverOptions) {
   document.body.appendChild(el);
   current = el;
 
-  const rect = opts.anchor.getBoundingClientRect();
-  const width = el.offsetWidth;
-  el.style.top = `${rect.bottom + window.scrollY + 4}px`;
-  el.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
+  // Opens popover below the anchor if it fits or there's more room below, otherwise above. Clamps to the viewport. Limits the height to the room on the chosen side, so the list scrolls inside a fixed header.
+  let side: "below" | "above" = "below";
+  const place = (keepSide = false) => {
+    if (!opts.anchor.isConnected) return;
+    const margin = 8;
+    const gap = 4;
+    const rect = opts.anchor.getBoundingClientRect();
+    el.style.maxHeight = "";
+    const natural = el.offsetHeight;
+    const below = window.innerHeight - rect.bottom - gap - margin;
+    const above = rect.top - gap - margin;
+    if (!keepSide) side = natural <= below || below >= above ? "below" : "above";
+    const room = Math.max(side === "below" ? below : above, 80);
+    if (natural > room) el.style.maxHeight = `${room}px`;
+    const height = el.offsetHeight;
+    const width = el.offsetWidth;
+    el.style.left = `${Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin))}px`;
+    if (side === "below") {
+      el.style.top = `${Math.min(Math.max(rect.bottom + gap, margin), window.innerHeight - margin - height)}px`;
+      el.style.bottom = "auto";
+    } else {
+      el.style.bottom = `${Math.min(Math.max(window.innerHeight - rect.top + gap, margin), window.innerHeight - margin - height)}px`;
+      el.style.top = "auto";
+    }
+  };
+  place();
+
+  // Follows the anchor during scroll or window resize. Scrolling inside the popover or a page preview doesn't move the anchor.
+  const followAnchor = (e?: Event) => {
+    const target = e?.target;
+    if (target instanceof Element && (el.contains(target) || target.closest(".hover-popover"))) return;
+    place();
+  };
+  document.addEventListener("scroll", followAnchor, true);
+  window.addEventListener("resize", followAnchor);
+  // Maintains the chosen side during note-group fold and unfold.
+  el.addEventListener("toggle", () => place(true), true);
 
   // Up and down arrows, Tab, and Shift+Tab navigate among the Rename button, notes, and links. Left and right arrows collapse and expand notes. Home goes to the first note. End goes to the last link. Enter and Space select.
   const items = () =>
@@ -268,5 +301,7 @@ export async function showPopover(app: App, opts: PopoverOptions) {
     app.keymap.popScope(scope);
     document.removeEventListener("mousedown", onDown, true);
     document.removeEventListener("keydown", onKey, true);
+    document.removeEventListener("scroll", followAnchor, true);
+    window.removeEventListener("resize", followAnchor);
   };
 }
