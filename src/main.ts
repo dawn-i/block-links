@@ -72,7 +72,7 @@ export default class BlockLinksPlugin extends Plugin {
     const refs =
       ctx.file instanceof TFile && target ? refsForTarget(this.index.refsFor(ctx.file), target) : [];
     if (!cm || !target || refs.length === 0) {
-      new Notice("No incoming links under the cursor.");
+      new Notice("There are no links to the line under the cursor.");
       return;
     }
 
