@@ -1,4 +1,4 @@
-import { App, HoverParent, Keymap, Menu, Scope, TFile, setIcon } from "obsidian";
+import { App, HoverParent, Keymap, Menu, Platform, Scope, TFile, setIcon } from "obsidian";
 import { IncomingRef } from "./linkIndex";
 
 export interface PopoverOptions {
@@ -47,14 +47,22 @@ export async function showPopover(app: App, opts: PopoverOptions) {
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-labelledby", "dxi-popover-title");
 
+  // On mobile, adds popover backdrop to prevent outside taps from landing in the editor and raising the virtual keyboard. Caught taps close the popover.
+  const scrim = Platform.isMobile ? document.body.createDiv({ cls: "dxi-popover-scrim" }) : null;
+  scrim?.addEventListener("click", (e) => {
+    e.preventDefault();
+    closePopover();
+  });
+
   const header = el.createDiv({ cls: "dxi-popover-header" });
   header.createSpan({
     cls: "dxi-popover-title",
     attr: { id: "dxi-popover-title" },
     text: `${opts.refs.length} link${opts.refs.length === 1 ? "" : "s"}`,
   });
+  const actions = header.createDiv({ cls: "dxi-popover-actions" });
   if (opts.renames.length > 0) {
-    const rename = header.createEl("button", { cls: "dxi-popover-rename", text: "Rename..." });
+    const rename = actions.createEl("button", { cls: "dxi-popover-rename", text: "Rename..." });
     rename.addEventListener("click", () => {
       if (opts.renames.length === 1) {
         closePopover();
@@ -73,6 +81,11 @@ export async function showPopover(app: App, opts: PopoverOptions) {
       const rect = rename.getBoundingClientRect();
       menu.showAtPosition({ x: rect.left, y: rect.bottom });
     });
+  }
+  if (Platform.isMobile) {
+    const close = actions.createEl("button", { cls: "dxi-popover-close clickable-icon", attr: { "aria-label": "Close" } });
+    setIcon(close, "x");
+    close.addEventListener("click", () => closePopover());
   }
 
   el.createDiv({ cls: "dxi-popover-subtitle", text: opts.title });
@@ -142,9 +155,10 @@ export async function showPopover(app: App, opts: PopoverOptions) {
           .openFile(file, isFrontmatter ? undefined : { eState: { line: ref.line } });
       };
       followers.set(row, follow);
-      // Previews the linking note at the link's line, subject to the Page preview require-Ctrl setting.
+      // Previews the linking note at the link's line, subject to the plugin's Page preview require-Ctrl setting.
       row.addEventListener("mouseover", (event) => {
-        if (!opts.hoverSource) return;
+        // Lets a tap synthesize `mouseover`. Does not handle hover on mobile.
+        if (!opts.hoverSource || Platform.isMobile) return;
         app.workspace.trigger("hover-link", {
           event,
           source: opts.hoverSource,
@@ -165,7 +179,7 @@ export async function showPopover(app: App, opts: PopoverOptions) {
         follow(e);
       });
 
-      // Fills in the surrounding line asynchronously. Because frontmatter links have no meaningful line, their context is the property name and link text.
+      // Fills in the surrounding line asynchronously. Sets Frontmatter link context to the property name and link text, since it has no meaningful line.
       if (!isFrontmatter) {
         app.vault.cachedRead(file).then((content) => {
           const line = content.split("\n")[ref.line]?.trim();
@@ -303,5 +317,6 @@ export async function showPopover(app: App, opts: PopoverOptions) {
     document.removeEventListener("keydown", onKey, true);
     document.removeEventListener("scroll", followAnchor, true);
     window.removeEventListener("resize", followAnchor);
+    scrim?.remove();
   };
 }

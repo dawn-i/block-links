@@ -10,7 +10,7 @@ import {
 } from "@codemirror/view";
 import { IncomingRef, LinkIndex, blockKey, headingKey } from "./linkIndex";
 
-/** Dispatch this to every editor when the index changes, to force a repaint. */
+/** Dispatchs this to every editor when the index changes, to force a repaint. */
 export const refreshEffect = StateEffect.define<null>();
 
 export interface BadgeTarget {
@@ -27,29 +27,28 @@ const BLOCK_ID_RE = /(?:^|\s)\^([A-Za-z0-9-]+)\s*$/;
 
 export interface LineTarget {
   kind: "heading" | "block";
-  /** Index key for the line itself. See headingKey/blockKey. */
+  /** Index key for the line, to hold headingKey and blockKey. */
   key: string;
-  /** The line's block ID, if it has one. */
   blockId?: string;
   title: string;
 }
 
-/** Classifies a line as a heading, a block-ID line, or null (won't have a badge). */
+/** Classifies a line as a heading, a block-ID line, or null. */
 export function lineTarget(text: string, idx: number): LineTarget | null {
   const bm = BLOCK_ID_RE.exec(text);
   if (HEADING_RE.test(text)) {
     const full = text.replace(/^\s*#{1,6}\s+/, "").trim();
-    // A heading's title is its name, without any block ID.
+    // Sets the heading title to its name, without block ID.
     const title = (bm ? full.replace(BLOCK_ID_RE, "").trim() : full) || full;
     return { kind: "heading", key: headingKey(idx), blockId: bm?.[1], title };
   }
-  // A block's title is a caret and block ID, without any preceding line text.
+  // Sets the block title to a caret and block ID, without preceding line text.
   if (bm) return { kind: "block", key: blockKey(bm[1]), blockId: bm[1], title: `^${bm[1]}` };
   return null;
 }
 
 /**
-  All incoming links for a line's badge. A link to a heading's block ID is marked with `viaBlock` so the popover can tell it from a link to the heading.
+  Lists a line's incoming links. A link to a heading's block ID is marked with `viaBlock` to distinguish it from a link to the heading.
  */
 export function refsForTarget(byKey: Map<string, IncomingRef[]>, t: LineTarget): IncomingRef[] {
   const own = byKey.get(t.key) ?? [];
@@ -62,7 +61,7 @@ export function refsForTarget(byKey: Map<string, IncomingRef[]>, t: LineTarget):
 class BadgeWidget extends WidgetType {
   constructor(
     private count: number,
-    /** How many of a heading's `count` link to the block ID rather than to the heading section. */
+    /** Counts the number of links to a heading's block ID rather than to the heading. */
     private viaBlock: number,
     private active: boolean,
     private line: number,
@@ -99,6 +98,15 @@ class BadgeWidget extends WidgetType {
     el.textContent = `↩ ${this.count}`;
     el.addEventListener("mousedown", (e) => e.preventDefault());
     el.addEventListener("click", (e) => {
+      e.preventDefault();
+      this.onClick(el, view);
+    });
+    // Opens the popover on a tap's `touchend`. Does not open the popover for a moved touch, which is allowed to scroll. When tap is cancelled, stops synthesized mouse events that would focus the editor and raise the soft keyboard.
+    let moved = false;
+    el.addEventListener("touchstart", () => (moved = false), { passive: true });
+    el.addEventListener("touchmove", () => (moved = true), { passive: true });
+    el.addEventListener("touchend", (e) => {
+      if (moved || !e.cancelable) return;
       e.preventDefault();
       this.onClick(el, view);
     });

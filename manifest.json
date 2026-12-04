@@ -5,5 +5,5 @@
   "minAppVersion": "1.14.4",
   "description": "See, back-follow, and safely rename links to headings and blocks.",
   "author": "dawni",
-  "isDesktopOnly": true
+  "isDesktopOnly": false
 }
