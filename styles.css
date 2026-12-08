@@ -36,10 +36,11 @@
 	flex-direction: column;
 	max-height: 50vh;
 	max-width: 75vw;
-	min-width: min(20ch, calc( 100vw - var(--size-4-4) ));
+	min-width: min(26ch, calc( 100vw - var(--size-4-4) ));
 	overflow: hidden;
 	padding: var(--dxi-popover-spacing);
 	position: fixed;
+	width: max-content;
 	z-index: var(--layer-popover);
 }
 
@@ -51,6 +52,7 @@
 }
 
 .dxi-popover-title {
+	/* font-size: var(--popover-font-size); */
 	font-weight: var(--font-semibold);
 }
 
@@ -155,8 +157,8 @@
 .dxi-popover:not(.dxi-popover-pointer) .dxi-popover-note:focus-visible,
 .dxi-popover:not(.dxi-popover-pointer) .dxi-popover-inlink:focus-visible {
 	background-color: var(--text-selection);
-	outline: 2px solid var(--background-modifier-border-focus);
-	outline-offset: -2px;
+	outline: var(--input-border-width-focus) solid var(--background-modifier-border-focus);
+	outline-offset: calc( 0px - var(--input-border-width-focus) );
 }
 
 .dxi-popover-pointer :focus-visible {
@@ -209,7 +211,6 @@
 
 .is-mobile .dxi-popover {
 	max-width: calc( 100vw - var(--size-4-4) );
-	min-width: min(26ch, calc( 100vw - var(--size-4-4) ));
 }
 
 .is-mobile .dxi-popover-rename,
