@@ -34,13 +34,16 @@ export function closePopover() {
 export async function showPopover(app: App, opts: PopoverOptions) {
   closePopover();
 
-  // Moves keyboard focus into the popover; Escape returns focus where it was.
-  const returnTo = document.activeElement as HTMLElement | null;
+  // Moves keyboard focus into the popover; Escape returns focus where it was. Accounts for pop-out windows by using the anchor's doc and window instead of relying on the globals.
+  const doc = opts.anchor.doc;
+  const win = opts.anchor.win;
+
+  const returnTo = doc.activeElement as HTMLElement | null;
 
   // Owns the page preview shown for a hovered link.
   const hoverParent: HoverParent = { hoverPopover: null };
 
-  const el = document.createElement("div");
+  const el = doc.createElement("div");
   el.className = "dxi-popover";
   el.tabIndex = -1;
   if (opts.pointer) el.classList.add("dxi-popover-pointer");
@@ -48,7 +51,7 @@ export async function showPopover(app: App, opts: PopoverOptions) {
   el.setAttribute("aria-labelledby", "dxi-popover-title");
 
   // On mobile, adds popover backdrop to prevent outside taps from landing in the editor and raising the virtual keyboard. Caught taps close the popover.
-  const scrim = Platform.isMobile ? document.body.createDiv({ cls: "dxi-popover-scrim" }) : null;
+  const scrim = Platform.isMobile ? doc.body.createDiv({ cls: "dxi-popover-scrim" }) : null;
   scrim?.addEventListener("click", (e) => {
     e.preventDefault();
     closePopover();
@@ -189,7 +192,7 @@ export async function showPopover(app: App, opts: PopoverOptions) {
     }
   }
 
-  document.body.appendChild(el);
+  doc.body.appendChild(el);
   current = el;
 
   // Opens popover below the anchor if it fits or there's more room below, otherwise above. Clamps to the viewport. Limits the height to the room on the chosen side, so the list scrolls inside a fixed header.
@@ -201,19 +204,19 @@ export async function showPopover(app: App, opts: PopoverOptions) {
     const rect = opts.anchor.getBoundingClientRect();
     el.style.maxHeight = "";
     const natural = el.offsetHeight;
-    const below = window.innerHeight - rect.bottom - gap - margin;
+    const below = win.innerHeight - rect.bottom - gap - margin;
     const above = rect.top - gap - margin;
     if (!keepSide) side = natural <= below || below >= above ? "below" : "above";
     const room = Math.max(side === "below" ? below : above, 80);
     if (natural > room) el.style.maxHeight = `${room}px`;
     const height = el.offsetHeight;
     const width = el.offsetWidth;
-    el.style.left = `${Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin))}px`;
+    el.style.left = `${Math.max(margin, Math.min(rect.left, win.innerWidth - width - margin))}px`;
     if (side === "below") {
-      el.style.top = `${Math.min(Math.max(rect.bottom + gap, margin), window.innerHeight - margin - height)}px`;
+      el.style.top = `${Math.min(Math.max(rect.bottom + gap, margin), win.innerHeight - margin - height)}px`;
       el.style.bottom = "auto";
     } else {
-      el.style.bottom = `${Math.min(Math.max(window.innerHeight - rect.top + gap, margin), window.innerHeight - margin - height)}px`;
+      el.style.bottom = `${Math.min(Math.max(win.innerHeight - rect.top + gap, margin), win.innerHeight - margin - height)}px`;
       el.style.top = "auto";
     }
   };
@@ -225,8 +228,8 @@ export async function showPopover(app: App, opts: PopoverOptions) {
     if (target instanceof Element && (el.contains(target) || target.closest(".hover-popover"))) return;
     place();
   };
-  document.addEventListener("scroll", followAnchor, true);
-  window.addEventListener("resize", followAnchor);
+  doc.addEventListener("scroll", followAnchor, true);
+  win.addEventListener("resize", followAnchor);
   // Maintains the chosen side during note-group fold and unfold.
   el.addEventListener("toggle", () => place(true), true);
 
@@ -284,7 +287,7 @@ export async function showPopover(app: App, opts: PopoverOptions) {
   // Pushes a `Scope`, imitating Obsidian's modals, to allow the popover to act on Ctrl+Enter and Ctrl+Alt+Enter, otherwise Obsidian swallows the hotkeys before the popover sees them.
   const scope = new Scope(app.scope);
   const followFocused = (e: KeyboardEvent) => {
-    const follow = followers.get(document.activeElement as HTMLElement);
+    const follow = followers.get(doc.activeElement as HTMLElement);
     if (!follow) return true;
     follow(e);
     return false;
@@ -306,17 +309,17 @@ export async function showPopover(app: App, opts: PopoverOptions) {
   };
   // Defers so the click that opened the popover doesn't close it.
   setTimeout(() => {
-    document.addEventListener("mousedown", onDown, true);
-    document.addEventListener("keydown", onKey, true);
+    doc.addEventListener("mousedown", onDown, true);
+    doc.addEventListener("keydown", onKey, true);
   }, 0);
   cleanup = () => {
     // `hide` isn't in the public typings.
     (hoverParent.hoverPopover as unknown as { hide?: () => void } | null)?.hide?.();
     app.keymap.popScope(scope);
-    document.removeEventListener("mousedown", onDown, true);
-    document.removeEventListener("keydown", onKey, true);
-    document.removeEventListener("scroll", followAnchor, true);
-    window.removeEventListener("resize", followAnchor);
+    doc.removeEventListener("mousedown", onDown, true);
+    doc.removeEventListener("keydown", onKey, true);
+    doc.removeEventListener("scroll", followAnchor, true);
+    win.removeEventListener("resize", followAnchor);
     scrim?.remove();
   };
 }

@@ -84,7 +84,7 @@ class BadgeWidget extends WidgetType {
   }
 
   toDOM(view: EditorView) {
-    const el = document.createElement("span");
+    const el = view.dom.doc.createElement("span");
     const split = this.viaBlock > 0 && this.viaBlock < this.count;
     el.className =
       `dxi-badge dxi-badge-${this.kind}` +
