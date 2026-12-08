@@ -5,7 +5,7 @@ import { Editor, MarkdownView, Menu, Notice } from "obsidian";
  
  No public API.
  
- The "Rename" item is added to the `editor-menu` workspace event when the cursor is on the heading line or inside the block ID. Method: move the cursor, build a menu that doesn't get shown, trigger the event, and invoke the item's callback. Each step is guarded and falls back to a notice.
+ Method: move the text cursor to the heading or block ID, build a hidden menu, trigger the `editor-menu` workspace event, find the appropriate "Rename" item by its title, and invoke the item's callback. Guard each step and fall back to a notice.
  */
 export function openRenameDialog(
   view: MarkdownView,
@@ -21,6 +21,8 @@ export function openRenameDialog(
   editor.focus();
 
   const menu = new Menu();
+  // Uses Obsidian's menu instead of a native menu, which might not expose the items read below. Native menus are the default on mobile since Obsidian 1.16. Here for quick uncommenting in case I lose the undocumented route through native menus but can still go through Obsidian's menu.
+  // menu.setUseNativeMenu(false);
   view.app.workspace.trigger("editor-menu", menu, editor, view);
 
   const wanted = kind === "heading" ? /Rename this heading/i : /Rename this block/i;
