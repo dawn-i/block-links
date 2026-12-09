@@ -111,6 +111,7 @@ export async function showPopover(app: App, opts: PopoverOptions) {
   const list = el.createDiv({ cls: "dxi-popover-list" });
 
   // Groups by source note. Notes sort alphabetically by name, but with the current note first. Links sort by position in the note, with frontmatter links first.
+  const loads: Promise<void>[] = [];
   const groups = new Map<string, { file: TFile; refs: IncomingRef[] }>();
   for (const ref of opts.refs) {
     const file = app.vault.getAbstractFileByPath(ref.sourcePath);
@@ -199,14 +200,21 @@ export async function showPopover(app: App, opts: PopoverOptions) {
 
       // Fills in the surrounding line asynchronously. Sets Frontmatter link context to the property name and link text, since it has no meaningful line.
       if (!isFrontmatter) {
-        app.vault.cachedRead(file).then((content) => {
-          const line = content.split("\n")[ref.line]?.trim();
-          if (line) ctx.setText(line.length > 160 ? line.slice(0, 157) + "..." : line);
-        });
+        loads.push(
+          app.vault
+            .cachedRead(file)
+            .then((content) => {
+              const line = content.split("\n")[ref.line]?.trim();
+              if (line) ctx.setText(line.length > 160 ? line.slice(0, 157) + "..." : line);
+            })
+            .catch(() => {})
+        );
       }
     }
   }
 
+  // Starts popover invisible until context lines load.
+  el.style.opacity = "0";
   doc.body.appendChild(el);
   current = el;
 
@@ -238,6 +246,13 @@ export async function showPopover(app: App, opts: PopoverOptions) {
     }
   };
   place();
+
+  // Places the popover again, now at its final size, and shows it.
+  void Promise.race([Promise.all(loads), new Promise((resolve) => win.setTimeout(resolve, 200))]).then(() => {
+    if (current !== el) return;
+    place();
+    el.style.opacity = "";
+  });
 
   // Follows the anchor during scroll or window resize. Scrolling inside the popover or a page preview doesn't move the anchor.
   const followAnchor = (e?: Event) => {
