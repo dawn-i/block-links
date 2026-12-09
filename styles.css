@@ -208,10 +208,6 @@
 	z-index: calc( var(--layer-popover) - 1 );
 }
 
-.is-mobile .dxi-popover {
-	max-width: calc( 100vw - var(--size-4-4) );
-}
-
 .is-mobile .dxi-popover-rename,
 .is-mobile .dxi-popover-close,
 .is-mobile .dxi-popover-note,
