@@ -23,6 +23,21 @@ export interface RenameChoice {
 let current: HTMLElement | null = null;
 let cleanup: (() => void) | null = null;
 
+const scrollbarWidths = new WeakMap<Document, number>();
+
+/** Measures scrollbar width once per document. */
+function scrollbarWidth(doc: Document): number {
+  let width = scrollbarWidths.get(doc);
+  if (width === undefined) {
+    const probe = doc.body.createDiv();
+    probe.setCssStyles({ height: "100px", overflow: "scroll", position: "absolute", visibility: "hidden", width: "100px" });
+    width = probe.offsetWidth - probe.clientWidth;
+    probe.remove();
+    scrollbarWidths.set(doc, width);
+  }
+  return width;
+}
+
 export function closePopover() {
   cleanup?.();
   cleanup = null;
@@ -201,6 +216,8 @@ export async function showPopover(app: App, opts: PopoverOptions) {
     if (!opts.anchor.isConnected) return;
     const margin = 8;
     const gap = 4;
+    // Keeps the popover clear of a scrollbar at the right edge.
+    const right = margin + scrollbarWidth(doc);
     const rect = opts.anchor.getBoundingClientRect();
     el.style.maxHeight = "";
     const natural = el.offsetHeight;
@@ -211,7 +228,7 @@ export async function showPopover(app: App, opts: PopoverOptions) {
     if (natural > room) el.style.maxHeight = `${room}px`;
     const height = el.offsetHeight;
     const width = el.offsetWidth;
-    el.style.left = `${Math.max(margin, Math.min(rect.left, win.innerWidth - width - margin))}px`;
+    el.style.left = `${Math.max(margin, Math.min(rect.left, win.innerWidth - width - right))}px`;
     if (side === "below") {
       el.style.top = `${Math.min(Math.max(rect.bottom + gap, margin), win.innerHeight - margin - height)}px`;
       el.style.bottom = "auto";
