@@ -15,8 +15,8 @@ export function openRenameDialog(
   const editor: Editor = view.editor;
   const text = editor.getLine(line);
 
-  // Heading: anywhere on the line. Block ID: inside the `^id` text.
-  const ch = kind === "heading" ? text.length : Math.max(0, text.length - 2);
+  // Places cursor. Heading: anywhere on the line. Block ID: inside the `^id` text.
+  const ch = kind === "heading" ? text.length : Math.max(0, text.length - 1);
   editor.setCursor({ line, ch });
   editor.focus();
 
