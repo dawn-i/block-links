@@ -28,10 +28,10 @@
 	--dxi-popover-radius: var(--nav-item-radius);
 	--dxi-popover-spacing: var(--size-4-3);
 	
-	background-color: var(--background-secondary);
-	border: 1px solid var(--background-modifier-border);
-	border-radius: var(--dxi-popover-radius);
-	box-shadow: var(--shadow-s);
+	background-color: var(--menu-background);
+	border: var(--menu-border-width) solid var(--menu-border-color);
+	border-radius: var(--menu-radius);
+	box-shadow: var(--menu-shadow);
 	display: flex;
 	flex-direction: column;
 	max-height: 50vh;
@@ -111,7 +111,6 @@
 
 .dxi-popover-note:hover {
 	background-color: var(--text-selection);
-	color: var(--nav-item-color-hover);
 }
 
 .dxi-popover-group:not([open]) .dxi-popover-chevron {
