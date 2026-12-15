@@ -70,6 +70,15 @@ export function showPopover(app: App, opts: PopoverOptions) {
     e.preventDefault();
     closePopover();
   });
+  // Closes popver on and cancels scrim `touchend` to prevent tap from also reaching the editor. For iPad.
+  scrim?.addEventListener(
+    "touchend",
+    (e) => {
+      e.preventDefault();
+      closePopover();
+    },
+    { passive: false }
+  );
 
   const header = el.createDiv({ cls: "dxi-popover-header" });
   header.createSpan({

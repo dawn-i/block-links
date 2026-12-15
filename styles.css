@@ -203,6 +203,7 @@
 	background-color: var(--background-modifier-cover);
 	inset: 0;
 	position: fixed;
+	touch-action: none;
 	z-index: calc( var(--layer-popover) - 1 );
 }
 
