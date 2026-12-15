@@ -150,15 +150,15 @@ export async function showPopover(app: App, opts: PopoverOptions) {
       row.setAttribute("role", "link");
       const isFrontmatter = ref.frontmatterKey !== undefined;
 
-      // Tags links that are to a heading's block ID, embedded, and/or in properties.
-      const tags: Array<[text: string, kind: string, hint: string]> = [];
-      if (ref.viaBlock) tags.push([ref.viaBlock, "block", `Links to the block ID ${ref.viaBlock}`]);
-      if (ref.embed) tags.push(["embed", "embed", "Embedded"]);
-      if (isFrontmatter) tags.push(["property", "property", `Property: ${ref.frontmatterKey}`]);
-      if (tags.length > 0) {
-        const tagsEl = row.createDiv({ cls: "dxi-popover-tags" });
-        for (const [text, kind, hint] of tags) {
-          tagsEl.createSpan({ cls: `dxi-popover-tag dxi-popover-tag-${kind}`, text, attr: { title: hint } });
+      // Shows context chips on links that are embedded, in a property, and/or to a heading's block ID.
+      const chips: Array<[text: string, kind: string, hint: string]> = [];
+      if (ref.viaBlock) chips.push(["block", "block", `To the block ID rather than the heading`]);
+      if (ref.embed) chips.push(["embed", "embed", "Embedded"]);
+      if (isFrontmatter) chips.push(["property", "property", `In the property "${ref.frontmatterKey}"`]);
+      if (chips.length > 0) {
+        const chipsEl = row.createDiv({ cls: "dxi-popover-chips" });
+        for (const [text, kind, hint] of chips) {
+          chipsEl.createSpan({ cls: `dxi-popover-chip dxi-popover-chip-${kind}`, text, attr: { title: hint } });
         }
       }
 
@@ -168,7 +168,7 @@ export async function showPopover(app: App, opts: PopoverOptions) {
       });
       const follow = (e: MouseEvent | KeyboardEvent) => {
         closePopover();
-        // Same as Obsidian's modifier-key rules for opening links: Ctrl new tab, Ctrl+Alt split, Ctrl+Alt+Shift new window, middle click new tab.
+        // Uses Obsidian's modifier-key + click rules for opening links.
         app.workspace
           .getLeaf(Keymap.isModEvent(e))
           .openFile(file, isFrontmatter ? undefined : { eState: { line: ref.line } });

@@ -169,14 +169,14 @@
 	word-break: break-word;
 }
 
-.dxi-popover-tags {
+.dxi-popover-chips {
 	display: flex;
 	flex-wrap: wrap;
 	gap: calc( 0.5 * var(--dxi-popover-spacing) );
 	margin-bottom: calc( 0.5 * var(--dxi-popover-spacing) );
 }
 
-.dxi-popover-tag {
+.dxi-popover-chip {
 	background-color: var(--background-secondary);
 	border: var(--border-width) var(--background-modifier-border) solid;
 	border-radius: var(--dxi-popover-radius);
@@ -185,7 +185,7 @@
 	padding: calc( 0.05 * var(--dxi-popover-spacing) ) calc( 0.4 * var(--dxi-popover-spacing) );
 }
 
-.dxi-popover-inlink:hover .dxi-popover-tag {
+.dxi-popover-inlink:hover .dxi-popover-chip {
 	border-color: var(--background-modifier-border-focus);
 }
 
