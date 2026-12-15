@@ -13,10 +13,9 @@ export function openRenameDialog(
   kind: "heading" | "block"
 ): boolean {
   const editor: Editor = view.editor;
-  const text = editor.getLine(line);
 
   // Places cursor at the end of the line. Ensures click is within both block ID and heading, to access the respective rename.
-  const ch = kind === "heading" ? text.length : Math.max(0, text.length);
+  const ch = editor.getLine(line).length;
   editor.setCursor({ line, ch });
   editor.focus();
 

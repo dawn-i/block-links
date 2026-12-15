@@ -213,14 +213,6 @@
 	min-height: var(--touch-size-m);
 }
 
-.is-mobile .dxi-popover-close {
-	min-height: var(--touch-size-m);
-}
-
-.is-mobile .dxi-popover-note {
-	padding: calc( 0.75 * var(--dxi-popover-spacing) ) calc( 1.25 * var(--dxi-popover-spacing) ) calc( 0.75 * var(--dxi-popover-spacing) ) calc( 0.75 * var(--dxi-popover-spacing) );
-}
-
 .is-mobile .dxi-popover-list {
 	display: grid;
 	row-gap: calc( 0.5 * var(--dxi-popover-spacing) );
@@ -228,6 +220,7 @@
 
 .is-mobile .dxi-popover-note {
 	background-color: var(--interactive-normal);
+	padding: calc( 0.75 * var(--dxi-popover-spacing) ) calc( 1.25 * var(--dxi-popover-spacing) ) calc( 0.75 * var(--dxi-popover-spacing) ) calc( 0.75 * var(--dxi-popover-spacing) );
 }
 
 .is-mobile .dxi-popover-inlink {

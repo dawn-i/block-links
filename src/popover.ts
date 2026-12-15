@@ -45,8 +45,7 @@ export function closePopover() {
   current = null;
 }
 
-/** Click-to-open popover. */
-export async function showPopover(app: App, opts: PopoverOptions) {
+export function showPopover(app: App, opts: PopoverOptions) {
   closePopover();
 
   // Moves keyboard focus into the popover; Escape returns focus where it was. Accounts for pop-out windows by using the anchor's doc and window instead of relying on the globals.
@@ -88,6 +87,7 @@ export async function showPopover(app: App, opts: PopoverOptions) {
         return;
       }
       const menu = new Menu();
+      menu.setNoIcon();
       for (const choice of opts.renames) {
         menu.addItem((item) =>
           item.setTitle(choice.label).onClick(() => {
@@ -134,14 +134,14 @@ export async function showPopover(app: App, opts: PopoverOptions) {
   for (const { file, refs } of sorted) {
     refs.sort((a, b) => a.line - b.line || a.col - b.col);
 
-    const current = isCurrent(file.path);
+    const isThisNote = isCurrent(file.path);
     const group = list.createEl("details", {
-      cls: "dxi-popover-group" + (current ? " dxi-popover-group-current" : ""),
+      cls: "dxi-popover-group" + (isThisNote ? " dxi-popover-group-current" : ""),
     });
     group.open = true;
     const summary = group.createEl("summary", { cls: "dxi-popover-note" });
     setIcon(summary.createSpan({ cls: "dxi-popover-chevron" }), "chevron-down");
-    summary.createSpan({ cls: "dxi-popover-name", text: current ? "This note" : file.basename });
+    summary.createSpan({ cls: "dxi-popover-name", text: isThisNote ? "This note" : file.basename });
     summary.createSpan({ cls: "dxi-popover-count", text: String(refs.length) });
 
     for (const ref of refs) {
