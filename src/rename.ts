@@ -5,7 +5,7 @@ import { Editor, MarkdownView, Menu, Notice } from "obsidian";
  
  No public API.
  
- Method: move the text cursor to the heading or block ID, build a hidden menu, trigger the `editor-menu` workspace event, find the appropriate "Rename" item by its title, and invoke the item's callback. Guard each step and fall back to a notice.
+ Method: move the text cursor to the end of the line, build a hidden menu, trigger the `editor-menu` workspace event, find the appropriate "Rename" item by title, and invoke the item's callback. Guard each step and fall back to a notice.
  */
 export function openRenameDialog(
   view: MarkdownView,
@@ -15,8 +15,8 @@ export function openRenameDialog(
   const editor: Editor = view.editor;
   const text = editor.getLine(line);
 
-  // Places cursor. Heading: anywhere on the line. Block ID: inside the `^id` text.
-  const ch = kind === "heading" ? text.length : Math.max(0, text.length - 1);
+  // Places cursor at the end of the line. Ensures click is within both block ID and heading, to access the respective rename.
+  const ch = kind === "heading" ? text.length : Math.max(0, text.length);
   editor.setCursor({ line, ch });
   editor.focus();
 
