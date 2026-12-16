@@ -1,25 +1,25 @@
 import { App, TFile, parseLinktext, resolveSubpath } from "obsidian";
 
-/** One incoming link to a heading or block, shown in the popover. */
+/** Gathers characteristics of each incoming block link and heading link, for showing in the links list. */
 export interface IncomingRef {
+  /** Stores the path of the note that contains the link. */
   sourcePath: string;
-  /** 0-based line in the source file, with 0 for frontmatter links. */
+  /** Stores line and column numbers, for sorting the links. Frontmatter is treated as line 0. */
   line: number;
-  /** 0-based column in the source line, to order links that share a line. */
   col: number;
-  /** The link source text, e.g. `lorem [[note#heading]] ipsum`. */
+  /** Stores the link's full line text, for showing link context. */
   original: string;
-  /** Set the frontmatter property name when the link is in the property. */
+  /** Stores any property name. */
   frontmatterKey?: string;
-  /** Set when the link is an embed, `![[note]]`. */
+  /** Stores whether or not the link is an embded. */
   embed?: boolean;
-  /** Set the ID, as `^id`, when the link points at a heading through the block ID on its line. */
+  /** Stores the block ID of block links to heading lines. */
   viaBlock?: string;
 }
 
 interface RawLink {
   targetPath: string;
-  /** Includes the leading `#`, e.g. `#heading` or `#^block-id`. */
+  /** Stores the block- or heading-link text, including the leading `#` and any `^`. */
   subpath: string;
   line: number;
   col: number;
@@ -32,12 +32,14 @@ export const headingKey = (line: number) => `h:${line}`;
 export const blockKey = (id: string) => `b:${id.toLowerCase()}`;
 
 /**
-  Reverse index of links that point at a heading or block.
+  Builds a reverse index of links to a heading or block.
   
-  Raw links are stored per source file. Subpaths are resolved lazily against the *target's* current metadata with Obsidian's `resolveSubpath`, using the matching rules: case, punctuation, duplicate headings--first one wins. Results are keyed by the heading's line or the block's id, not by heading text.
+  - Stores raw links per source note.
+  - Lazily resolves subpaths against the target's metadata, using Obsidian's `resolveSubpath`. Matching rules: case, punctuation, duplicate headings--first one wins.
+  - For heading targets, keys results by the line number or block ID, not by the heading text.
  */
 export class LinkIndex {
-  /** Bumped on any change; consumers use it to know when to repaint. */
+  /** Increments on any change, for consumers to know when to repaint. */
   rev = 0;
 
   private raw = new Map<string, RawLink[]>();
@@ -65,7 +67,7 @@ export class LinkIndex {
     this.rev++;
   }
 
-  /** key as headingKey or blockKey, for incoming refs to one target file. */
+  /** Sets key as value of headingKey or blockKey, for incoming refs to one target file. */
   refsFor(target: TFile): Map<string, IncomingRef[]> {
     const hit = this.memo.get(target.path);
     if (hit && hit.rev === this.rev) return hit.refs;
@@ -116,7 +118,7 @@ export class LinkIndex {
       if (!subpath) return; // plain link, not a heading or block link
       const target = path
         ? this.app.metadataCache.getFirstLinkpathDest(path, file.path)
-        : file; // `[[#heading]]` link to this note
+        : file; // heading link to this note
       if (!target) return;
       found.push({ targetPath: target.path, subpath, line, col, original, frontmatterKey, embed });
     };

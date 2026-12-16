@@ -58,14 +58,14 @@ export function showPopover(app: App, opts: PopoverOptions) {
   const hoverParent: HoverParent = { hoverPopover: null };
 
   const el = doc.createElement("div");
-  el.className = "dxi-popover";
+  el.className = "blx-popover";
   el.tabIndex = -1;
-  if (opts.pointer) el.classList.add("dxi-popover-pointer");
+  if (opts.pointer) el.classList.add("blx-popover-pointer");
   el.setAttribute("role", "dialog");
-  el.setAttribute("aria-labelledby", "dxi-popover-title");
+  el.setAttribute("aria-labelledby", "blx-popover-title");
 
   // On mobile, adds popover backdrop to prevent outside taps from landing in the editor and raising the virtual keyboard. Caught taps close the popover.
-  const scrim = Platform.isMobile ? doc.body.createDiv({ cls: "dxi-popover-scrim" }) : null;
+  const scrim = Platform.isMobile ? doc.body.createDiv({ cls: "blx-popover-scrim" }) : null;
   scrim?.addEventListener("click", (e) => {
     e.preventDefault();
     closePopover();
@@ -80,15 +80,15 @@ export function showPopover(app: App, opts: PopoverOptions) {
     { passive: false }
   );
 
-  const header = el.createDiv({ cls: "dxi-popover-header" });
+  const header = el.createDiv({ cls: "blx-popover-header" });
   header.createSpan({
-    cls: "dxi-popover-title",
-    attr: { id: "dxi-popover-title" },
+    cls: "blx-popover-title",
+    attr: { id: "blx-popover-title" },
     text: `${opts.refs.length} link${opts.refs.length === 1 ? "" : "s"}`,
   });
-  const actions = header.createDiv({ cls: "dxi-popover-actions" });
+  const actions = header.createDiv({ cls: "blx-popover-actions" });
   if (opts.renames.length > 0) {
-    const rename = actions.createEl("button", { cls: "dxi-popover-rename", text: "Rename..." });
+    const rename = actions.createEl("button", { cls: "blx-popover-rename", text: "Rename..." });
     rename.addEventListener("click", () => {
       if (opts.renames.length === 1) {
         closePopover();
@@ -110,14 +110,14 @@ export function showPopover(app: App, opts: PopoverOptions) {
     });
   }
   if (Platform.isMobile) {
-    const close = actions.createEl("button", { cls: "dxi-popover-close clickable-icon", attr: { "aria-label": "Close" } });
+    const close = actions.createEl("button", { cls: "blx-popover-close clickable-icon", attr: { "aria-label": "Close" } });
     setIcon(close, "x");
     close.addEventListener("click", () => closePopover());
   }
 
-  el.createDiv({ cls: "dxi-popover-subtitle", text: opts.title });
+  el.createDiv({ cls: "blx-popover-subtitle", text: opts.title });
 
-  const list = el.createDiv({ cls: "dxi-popover-list" });
+  const list = el.createDiv({ cls: "blx-popover-list" });
 
   // Groups by source note. Notes sort alphabetically by name, but with the current note first. Links sort by position in the note, with frontmatter links first.
   const loads: Promise<void>[] = [];
@@ -145,16 +145,16 @@ export function showPopover(app: App, opts: PopoverOptions) {
 
     const isThisNote = isCurrent(file.path);
     const group = list.createEl("details", {
-      cls: "dxi-popover-group" + (isThisNote ? " dxi-popover-group-current" : ""),
+      cls: "blx-popover-group" + (isThisNote ? " blx-popover-group-current" : ""),
     });
     group.open = true;
-    const summary = group.createEl("summary", { cls: "dxi-popover-note" });
-    setIcon(summary.createSpan({ cls: "dxi-popover-chevron" }), "chevron-down");
-    summary.createSpan({ cls: "dxi-popover-name", text: isThisNote ? "This note" : file.basename });
-    summary.createSpan({ cls: "dxi-popover-count", text: String(refs.length) });
+    const summary = group.createEl("summary", { cls: "blx-popover-note" });
+    setIcon(summary.createSpan({ cls: "blx-popover-chevron" }), "chevron-down");
+    summary.createSpan({ cls: "blx-popover-name", text: isThisNote ? "This note" : file.basename });
+    summary.createSpan({ cls: "blx-popover-count", text: String(refs.length) });
 
     for (const ref of refs) {
-      const row = group.createDiv({ cls: "dxi-popover-inlink" });
+      const row = group.createDiv({ cls: "blx-popover-inlink" });
       row.tabIndex = 0;
       row.setAttribute("role", "link");
       const isFrontmatter = ref.frontmatterKey !== undefined;
@@ -165,14 +165,14 @@ export function showPopover(app: App, opts: PopoverOptions) {
       if (ref.embed) chips.push(["embed", "embed", "Embedded"]);
       if (isFrontmatter) chips.push(["property", "property", `In the property "${ref.frontmatterKey}"`]);
       if (chips.length > 0) {
-        const chipsEl = row.createDiv({ cls: "dxi-popover-chips" });
+        const chipsEl = row.createDiv({ cls: "blx-popover-chips" });
         for (const [text, kind, hint] of chips) {
-          chipsEl.createSpan({ cls: `dxi-popover-chip dxi-popover-chip-${kind}`, text, attr: { title: hint } });
+          chipsEl.createSpan({ cls: `blx-popover-chip blx-popover-chip-${kind}`, text, attr: { title: hint } });
         }
       }
 
       const ctx = row.createDiv({
-        cls: "dxi-popover-context",
+        cls: "blx-popover-context",
         text: isFrontmatter ? `${ref.frontmatterKey}: ${ref.original}` : ref.original,
       });
       const follow = (e: MouseEvent | KeyboardEvent) => {
@@ -227,7 +227,7 @@ export function showPopover(app: App, opts: PopoverOptions) {
   doc.body.appendChild(el);
   current = el;
 
-  // Opens popover below the anchor if it fits or there's more room below, otherwise above. Clamps to the viewport. Limits the height to the room on the chosen side, so the list scrolls inside a fixed header.
+  // Opens popover below the anchor if it fits or there's more room below, otherwise above. Clamps to the viewport. Limits the height to the room on the chosen side, letting the list scroll inside a fixed header.
   let side: "below" | "above" = "below";
   const place = (keepSide = false) => {
     if (!opts.anchor.isConnected) return;
@@ -274,20 +274,20 @@ export function showPopover(app: App, opts: PopoverOptions) {
   // Maintains the chosen side during note-group fold and unfold.
   el.addEventListener("toggle", () => place(true), true);
 
-  // Up and down arrows, Tab, and Shift+Tab navigate among the Rename button, notes, and links. Left and right arrows collapse and expand notes. Home goes to the first note. End goes to the last link. Enter and Space select.
+  // Establishes keyboard navigation. Up and down arrows, Tab, and Shift + Tab navigate among the Rename button, notes, and links. Left and right arrows collapse and expand notes. Home goes to the first note. End goes to the last link. Enter and Space select. (Since Obsidian 1.16.1) Tab from the last item in the popover's tab order goes to Obsidian's left sidebar toggle button; Shift + Tab from the first item goes to the editor, which is irreversible.
   const items = () =>
     Array.from(
-      el.querySelectorAll<HTMLElement>(".dxi-popover-rename, summary, details[open] > .dxi-popover-inlink")
+      el.querySelectorAll<HTMLElement>(".blx-popover-rename, summary, details[open] > .blx-popover-inlink")
     );
   el.addEventListener("keydown", (e) => {
     // The first key press after a click reveals the already focused first note rather than moving on from it.
-    const reveal = el.classList.contains("dxi-popover-pointer");
-    el.classList.remove("dxi-popover-pointer");
+    const reveal = el.classList.contains("blx-popover-pointer");
+    el.classList.remove("blx-popover-pointer");
     const target = e.target as HTMLElement;
     const all = items();
     const i = all.indexOf(target);
     const first = el.querySelector<HTMLElement>("summary") ?? all[0];
-    const isRow = target.classList.contains("dxi-popover-inlink");
+    const isRow = target.classList.contains("blx-popover-inlink");
     const isSummary = target.tagName === "SUMMARY";
     let next: HTMLElement | undefined;
     switch (e.key) {
@@ -325,7 +325,7 @@ export function showPopover(app: App, opts: PopoverOptions) {
   });
   (el.querySelector<HTMLElement>("summary") ?? el).focus();
 
-  // Pushes a `Scope`, imitating Obsidian's modals, to allow the popover to act on Ctrl+Enter and Ctrl+Alt+Enter, otherwise Obsidian swallows the hotkeys before the popover sees them.
+  // Pushes a `Scope`, imitating Obsidian's modals, to allow the popover to act on Ctrl + Enter and Ctrl + Alt + Enter, otherwise Obsidian swallows the hotkeys before the popover sees them.
   const scope = new Scope(app.scope);
   const followFocused = (e: KeyboardEvent) => {
     const follow = followers.get(doc.activeElement as HTMLElement);

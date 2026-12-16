@@ -87,9 +87,9 @@ class BadgeWidget extends WidgetType {
     const el = view.dom.doc.createElement("span");
     const split = this.viaBlock > 0 && this.viaBlock < this.count;
     el.className =
-      `dxi-badge dxi-badge-${this.kind}` +
-      (split ? " dxi-badge-split" : "") +
-      (this.active ? " dxi-badge-active" : "");
+      `blx-badge blx-badge-${this.kind}` +
+      (split ? " blx-badge-split" : "") +
+      (this.active ? " blx-badge-active" : "");
     let label = `${this.count} incoming link${this.count === 1 ? "" : "s"}`;
     if (this.viaBlock > 0 && this.viaBlock < this.count) {
       label += `: ${this.count - this.viaBlock} to heading, ${this.viaBlock} to block ID`;

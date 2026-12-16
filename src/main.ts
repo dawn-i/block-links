@@ -79,7 +79,7 @@ export default class BlockLinksPlugin extends Plugin {
     // Anchors the popover to the line's badge; falls back to the line, then the editor.
     const node = cm.domAtPos(cm.state.doc.line(line + 1).from).node;
     const lineEl = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>(".cm-line");
-    const anchor = lineEl?.querySelector<HTMLElement>(".dxi-badge") ?? lineEl ?? cm.dom;
+    const anchor = lineEl?.querySelector<HTMLElement>(".blx-badge") ?? lineEl ?? cm.dom;
     this.openFor({ view: cm, anchor, line, kind: target.kind, refs, title: target.title });
   }
 
