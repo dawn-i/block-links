@@ -57,6 +57,9 @@ export function showPopover(app: App, opts: PopoverOptions) {
   // Owns the page preview shown for a hovered link.
   const hoverParent: HoverParent = { hoverPopover: null };
 
+  // Keeps a reference to the split-rename menu if it's open.
+  let renameMenu: Menu | null = null;
+
   const el = doc.createElement("div");
   el.className = "blx-popover";
   el.tabIndex = -1;
@@ -97,9 +100,14 @@ export function showPopover(app: App, opts: PopoverOptions) {
       }
       const menu = new Menu();
       menu.setNoIcon();
+      renameMenu = menu;
+      menu.onHide(() => {
+        if (renameMenu === menu) renameMenu = null;
+      });
       for (const choice of opts.renames) {
         menu.addItem((item) =>
           item.setTitle(choice.label).onClick(() => {
+            renameMenu = null;
             closePopover();
             choice.run();
           })
@@ -340,15 +348,15 @@ export function showPopover(app: App, opts: PopoverOptions) {
 
   const onDown = (e: MouseEvent) => {
     const target = e.target as Element;
-    // Makes clicks inside a page preview be not outside clicks.
-    if (!el.contains(target) && !target.closest?.(".hover-popover")) closePopover();
+    // Makes clicks inside a page preview or the rename menu be not outside clicks.
+    if (!el.contains(target) && !target.closest?.(".hover-popover, .menu")) closePopover();
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
     closePopover();
     returnTo?.focus();
   };
-  // Defers so the click that opened the popover doesn't close it.
+  // Defers so a click that opens the popover doesn't close it.
   setTimeout(() => {
     doc.addEventListener("mousedown", onDown, true);
     doc.addEventListener("keydown", onKey, true);
@@ -356,6 +364,8 @@ export function showPopover(app: App, opts: PopoverOptions) {
   cleanup = () => {
     // `hide` isn't in the public typings.
     (hoverParent.hoverPopover as unknown as { hide?: () => void } | null)?.hide?.();
+    // Closes menu on outside mouse events, otherwise a cancelled scrim `touchend` would leave the split-rename menu open.
+    renameMenu?.hide();
     app.keymap.popScope(scope);
     doc.removeEventListener("mousedown", onDown, true);
     doc.removeEventListener("keydown", onKey, true);
