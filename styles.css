@@ -1,8 +1,6 @@
 .blx-badge {
-	/* background-color: var(--background-secondary); */
 	background-color: var(--background-primary-alt);
 	border-radius: var(--radius-m);
-	/* color: var(--text-accent); */
 	color: var(--text-faint);
 	cursor: pointer;
 	display: inline-block;
@@ -76,17 +74,17 @@
 }
 
 .blx-popover-list {
-	/* display: grid; */
-	/* row-gap: calc( 0.5 * var(--blx-popover-spacing) ); */
+	display: grid;
 	min-height: 0;
 	overflow-y: auto;
+	row-gap: var(--blx-popover-spacing);
 }
 
 .blx-popover-group:not([open])::details-content {
-  content-visibility: visible;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
+	content-visibility: visible;
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
 }
 
 .blx-popover-group:not([open]) .blx-popover-note {
@@ -96,6 +94,7 @@
 
 .blx-popover-note {
 	align-items: center;
+	background-color: var(--background-primary);
 	border-top-left-radius: var(--blx-popover-radius);
 	border-top-right-radius: var(--blx-popover-radius);
 	cursor: pointer;
@@ -105,7 +104,7 @@
 	gap: calc( 0.25 * var(--blx-popover-spacing) );
 	justify-content: space-between;
 	list-style: none;
-	padding: calc( 0.75 * var(--blx-popover-spacing) ) calc( 0.5 * var(--blx-popover-spacing) ) calc( 0.75 * var(--blx-popover-spacing) ) 0;
+	padding: calc( 0.75 * var(--blx-popover-spacing) );
 }
 
 .blx-popover-note:hover {
@@ -137,10 +136,10 @@
 }
 
 .blx-popover-inlink {
+	background-color: var(--background-primary);
+	border-top: var(--setting-items-divider-width) solid var(--setting-items-divider-color);
 	cursor: pointer;
 	padding: calc( 0.75 * var(--blx-popover-spacing) ) var(--blx-popover-spacing);
-	background-color: var(--background-primary);
-	border: var(--border-width) var(--background-modifier-border) solid;
 }
 
 .blx-popover-inlink:last-of-type {
@@ -214,13 +213,8 @@
 	min-height: var(--touch-size-m);
 }
 
-.is-mobile .blx-popover-list {
-	display: grid;
-	row-gap: calc( 0.5 * var(--blx-popover-spacing) );
-}
-
 .is-mobile .blx-popover-note {
-	background-color: var(--interactive-normal);
+	background-color: var(--setting-items-background);
 	padding: calc( 0.75 * var(--blx-popover-spacing) ) calc( 1.25 * var(--blx-popover-spacing) ) calc( 0.75 * var(--blx-popover-spacing) ) calc( 0.75 * var(--blx-popover-spacing) );
 }
 
