@@ -57,8 +57,10 @@ export function showPopover(app: App, opts: PopoverOptions) {
   // Owns the page preview shown for a hovered link.
   const hoverParent: HoverParent = { hoverPopover: null };
 
-  // Keeps a reference to the split-rename menu if it's open.
+  // Keeps a reference to the split-rename menu if it's open. For closing the menu when an outside click closes the popover.
   let renameMenu: Menu | null = null;
+  // Flags when the renameMenu is hidden. For keeping the popover open when Escape closes the menu.
+  let menuJustHid = false;
 
   const el = doc.createElement("div");
   el.className = "blx-popover";
@@ -103,6 +105,8 @@ export function showPopover(app: App, opts: PopoverOptions) {
       renameMenu = menu;
       menu.onHide(() => {
         if (renameMenu === menu) renameMenu = null;
+        menuJustHid = true;
+        win.setTimeout(() => (menuJustHid = false), 0);
       });
       for (const choice of opts.renames) {
         menu.addItem((item) =>
@@ -348,11 +352,19 @@ export function showPopover(app: App, opts: PopoverOptions) {
 
   const onDown = (e: MouseEvent) => {
     const target = e.target as Element;
-    // Makes clicks inside a page preview or the rename menu be not outside clicks.
+    // Prevents clicks inside page previews or the rename menu from closing the popover.
     if (!el.contains(target) && !target.closest?.(".hover-popover, .menu")) closePopover();
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
+    // Closes an open rename menu and returns focus to the Rename button, without closing the popover. Seems sufficient to check only menuJustHid: Obsidian's Escape handler runs before this one, and onHide fires synchronously. But checks renameMenu too in case Obsidian's undocumented handling of Escape changes.
+    if (renameMenu || menuJustHid) {
+      e.preventDefault();
+      e.stopPropagation();
+      renameMenu?.hide();
+      el.querySelector<HTMLElement>(".blx-popover-rename")?.focus();
+      return;
+    }
     closePopover();
     returnTo?.focus();
   };
