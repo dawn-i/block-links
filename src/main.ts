@@ -21,6 +21,7 @@ export default class BlockLinksPlugin extends Plugin {
     this.addCommand({
       id: "show-incoming-links",
       name: "Show incoming links under cursor",
+	  aliases: ["Show backlinks to block or heading under cursor", "Show incoming links to block or heading under cursor"],
       editorCallback: (editor, ctx) => this.showUnderCursor(editor, ctx),
     });
 
