@@ -28,7 +28,7 @@
 	
 	background-color: var(--menu-background);
 	border: var(--menu-border-width) solid var(--menu-border-color);
-	border-radius: var(--menu-radius);
+	border-radius: var(--blx-popover-radius);
 	box-shadow: var(--menu-shadow);
 	display: flex;
 	flex-direction: column;
@@ -166,6 +166,12 @@
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
 	word-break: break-word;
+}
+
+.blx-popover-match {
+	color: var(--link-color);
+	text-decoration-line: var(--link-decoration);
+	text-decoration-thickness: var(--link-decoration-thickness);
 }
 
 .blx-popover-chips {

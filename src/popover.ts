@@ -38,6 +38,34 @@ function scrollbarWidth(doc: Document): number {
   return width;
 }
 
+const CONTEXT_LIMIT = 160;
+
+/**
+ Shows a link's line as context, with the link in a `blx-popover-match` span. Windows a long line around the link, with `...` at cutoffs. Falls back to plain, start-truncated text when the link isn't where the index says (e.g., the note changed since it was indexed).
+ */
+function renderContext(el: HTMLElement, line: string, ref: IncomingRef) {
+  const lead = line.length - line.trimStart().length;
+  const text = line.trim();
+  const start = ref.col - lead;
+  if (start < 0 || !text.startsWith(ref.original, start)) {
+    el.setText(text.length > CONTEXT_LIMIT ? text.slice(0, CONTEXT_LIMIT - 3) + "..." : text);
+    return;
+  }
+
+  const end = start + ref.original.length;
+  const match = ref.original.length > CONTEXT_LIMIT ? ref.original.slice(0, CONTEXT_LIMIT - 3) + "..." : ref.original;
+  // Splits the remaining room around the link, giving unused room on one side to the other.
+  const room = Math.max(CONTEXT_LIMIT - match.length, 0);
+  const availAfter = text.length - end;
+  const before = Math.min(start, Math.max(Math.floor(room / 2), room - availAfter));
+  const after = Math.min(availAfter, room - before);
+
+  el.empty();
+  el.appendText((start - before > 0 ? "..." : "") + text.slice(start - before, start));
+  el.createSpan({ cls: "blx-popover-match", text: match });
+  el.appendText(text.slice(end, end + after) + (end + after < text.length ? "..." : ""));
+}
+
 export function closePopover() {
   cleanup?.();
   cleanup = null;
@@ -183,10 +211,10 @@ export function showPopover(app: App, opts: PopoverOptions) {
         }
       }
 
-      const ctx = row.createDiv({
-        cls: "blx-popover-context",
-        text: isFrontmatter ? `${ref.frontmatterKey}: ${ref.original}` : ref.original,
-      });
+      // Starts with just the link, which renders in the match style, until the line loads.
+      const ctx = row.createDiv({ cls: "blx-popover-context" });
+      if (isFrontmatter) ctx.appendText(`${ref.frontmatterKey}: `);
+      ctx.createSpan({ cls: "blx-popover-match", text: ref.original });
       const follow = (e: MouseEvent | KeyboardEvent) => {
         closePopover();
         // Uses Obsidian's modifier-key + click rules for opening links.
@@ -225,8 +253,8 @@ export function showPopover(app: App, opts: PopoverOptions) {
           app.vault
             .cachedRead(file)
             .then((content) => {
-              const line = content.split("\n")[ref.line]?.trim();
-              if (line) ctx.setText(line.length > 160 ? line.slice(0, 157) + "..." : line);
+              const line = content.split("\n")[ref.line];
+              if (line?.trim()) renderContext(ctx, line, ref);
             })
             .catch(() => {})
         );

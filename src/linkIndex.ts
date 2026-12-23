@@ -7,7 +7,7 @@ export interface IncomingRef {
   /** Stores line and column numbers, for sorting the links. Frontmatter is treated as line 0. */
   line: number;
   col: number;
-  /** Stores the link's full line text, for showing link context. */
+  /** Stores the link's raw text, including the leading `!` of an embed, for finding and highlighting the link in its line. */
   original: string;
   /** Stores any property name. */
   frontmatterKey?: string;
