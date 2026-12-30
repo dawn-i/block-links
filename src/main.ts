@@ -5,6 +5,13 @@ import { LinkIndex } from "./linkIndex";
 import { closePopover, showPopover } from "./popover";
 import { openRenameDialog } from "./rename";
 
+// Obsidian's typings don't include command aliases yet.
+declare module "obsidian" {
+  interface Command {
+    aliases?: string[];
+  }
+}
+
 export default class BlockLinksPlugin extends Plugin {
   index!: LinkIndex;
 
