@@ -1,5 +1,20 @@
 import { Editor, MarkdownView, Menu, Notice } from "obsidian";
 
+// Obsidian's i18next instance, not in the public typings, for looking up titles in the current UI language.
+type I18n = { exists?: (key: string) => boolean; t?: (key: string) => string };
+const TITLE_KEYS = { heading: "interface.menu.rename-heading", block: "interface.menu.rename-blockid" } as const;
+
+/** Looks up Obsidian's rename title in the current UI language. Returns null when it can't be looked up. */
+function liveTitle(kind: "heading" | "block"): string | null {
+  try {
+    const i18n = (window as unknown as { i18next?: I18n }).i18next;
+    const key = TITLE_KEYS[kind];
+    return i18n?.exists?.(key) ? (i18n.t?.(key) ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  Opens Obsidian's `Rename this heading...` or `Rename this block ID...` dialog, which rewrites links across the vault.
  
@@ -24,13 +39,18 @@ export function openRenameDialog(
   // menu.setUseNativeMenu(false);
   view.app.workspace.trigger("editor-menu", menu, editor, view);
 
+  // Matches the title in English or in the current UI language per Obsidian's i18next. Untranslated languages use the English title.
   const wanted = kind === "heading" ? /Rename this heading/i : /Rename this block/i;
+  const live = liveTitle(kind);
   // `items` and `titleEl` are not in the public typings.
   const items = ((menu as unknown as { items?: unknown[] }).items ?? []) as Array<{
     titleEl?: HTMLElement;
     callback?: () => void;
   }>;
-  const item = items.find((i) => wanted.test(i.titleEl?.textContent ?? ""));
+  const item = items.find((i) => {
+    const title = (i.titleEl?.textContent ?? "").trim();
+    return wanted.test(title) || title === live;
+  });
 
   if (!item || typeof item.callback !== "function") {
     new Notice(
