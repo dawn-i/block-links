@@ -15,7 +15,7 @@ export default class BlockLinksPlugin extends Plugin {
       badgeExtension(this.index, (t) => this.openFor(t, true))
     );
 
-    // Registers the plugin as a hover-link source with a require-Ctrl toggle in Settings > Page preview
+    // Registers the plugin as a hover-link source with a require-Ctrl toggle in `Settings > Page preview`.
     this.registerHoverLinkSource(this.manifest.id, { display: this.manifest.name, defaultMod: true });
 
     this.addCommand({
@@ -99,31 +99,21 @@ export default class BlockLinksPlugin extends Plugin {
     const headingCount = t.refs.length - idCount;
     const viaId = idCount > 0;
     const viaHeading = t.kind === "heading" && headingCount > 0;
-    const plural = (n: number) => `${n} link${n === 1 ? "" : "s"}`;
+    const plural = (n: number, type: "heading" | "block") => `${n} ${type} link${n === 1 ? "" : "s"}`;
 
-    // Warns when rename will leave behind differnt-kind links.
-    const warn = (text: string) => () => new Notice(text, 8000);
-    const hintHeading = warn(`${plural(idCount)} will break if you change the ^block-ID text at the end of this heading.\n\nBlock links do not update when renaming a heading.`);
-    const hintId = warn(`${plural(headingCount)} will break if you rename this block ID.\n\nHeading links do not update when renaming a block ID.`);
+    // Shows hints in Rename menu when renaming could leave behind links.
+    const hintsHeading = [
+      { text: `Changing the ^block-ID at the end will break ${plural(idCount, "block")}.` },
+      { text: `Changing only the heading text keeps all links working.`, safe: true },
+    ];
+    const hintsId = [{ text: `Renaming this block ID will break ${plural(headingCount, "heading")}.` }];
     const renames =
       t.kind === "block" || (viaId && !viaHeading)
         ? [{ label: "Rename block ID...", run: rename("block") }]
         : viaId
           ? [
-              {
-                label: "Rename heading...",
-                run: () => {
-                  hintHeading();
-                  rename("heading")();
-                },
-              },
-              {
-                label: "Rename block ID...",
-                run: () => {
-                  hintId();
-                  rename("block")();
-                },
-              },
+              { label: "Rename heading...", run: rename("heading"), hints: hintsHeading },
+              { label: "Rename block ID...", run: rename("block"), hints: hintsId },
             ]
           : [{ label: "Rename heading...", run: rename("heading") }];
 

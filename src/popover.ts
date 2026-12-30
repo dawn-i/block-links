@@ -18,6 +18,8 @@ export interface PopoverOptions {
 export interface RenameChoice {
   label: string;
   run: () => void;
+  /** Menu hints; for warning when a rename will break links. */
+  hints?: { text: string; safe?: boolean }[];
 }
 
 let current: HTMLElement | null = null;
@@ -144,6 +146,13 @@ export function showPopover(app: App, opts: PopoverOptions) {
             choice.run();
           })
         );
+        for (const hint of choice.hints ?? []) {
+          // Wraps hint in a fixed-width div, otherwise the menu label stretches the menu.
+          const frag = document.createDocumentFragment();
+          frag.append(createDiv({ cls: "blx-popover-hint", text: hint.text }));
+          // Disables item so clicking the hint doesn't close the menu.
+          menu.addItem((item) => item.setTitle(frag).setIsLabel(true).setDisabled(true).setIcon(hint.safe ? "link" : "unlink"));
+        }
       }
       const rect = rename.getBoundingClientRect();
       menu.showAtPosition({ x: rect.left, y: rect.bottom });

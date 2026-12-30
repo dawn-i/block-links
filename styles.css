@@ -63,6 +63,20 @@
 	border-radius: var(--button-radius);
 }
 
+.blx-popover-hint {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	padding-left: var(--size-4-2);
+	white-space: normal;
+	width: 16em;
+}
+
+/* Unhides menu icons. */
+.menu.mod-no-icon .menu-item:has(.blx-popover-hint) .menu-item-icon {
+	color: var(--text-muted);
+	display: flex;
+}
+
 .blx-popover-subtitle {
 	color: var(--text-faint);
 	font-size: var(--font-ui-smaller);
