@@ -86,8 +86,11 @@
 .blx-popover-hint {
 	color: var(--blx-hint-color, var(--text-muted));
 	font-size: var(--font-ui-smaller);
-	max-width: 15em;
 	white-space: normal;
+}
+
+body:not(.is-phone) .blx-popover-hint {
+	max-width: 15em;
 }
 
 .blx-popover-subtitle {
