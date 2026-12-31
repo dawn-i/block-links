@@ -138,20 +138,23 @@ export function showPopover(app: App, opts: PopoverOptions) {
         menuJustHid = true;
         win.setTimeout(() => (menuJustHid = false), 0);
       });
+      // Assigns a `[data-section]`.
+      const section = "blx-rename";
       for (const choice of opts.renames) {
         menu.addItem((item) =>
-          item.setTitle(choice.label).onClick(() => {
+          item.setSection(section).setTitle(choice.label).onClick(() => {
             renameMenu = null;
             closePopover();
             choice.run();
           })
         );
         for (const hint of choice.hints ?? []) {
-          // Wraps hint in a fixed-width div, otherwise the menu label stretches the menu.
+          // Wraps the hint in a div, for capping its width, otherwise the label stretches the menu.
           const frag = document.createDocumentFragment();
-          frag.append(createDiv({ cls: "blx-popover-hint", text: hint.text }));
-          // Disables item so clicking the hint doesn't close the menu.
-          menu.addItem((item) => item.setTitle(frag).setIsLabel(true).setDisabled(true).setIcon(hint.safe ? "link" : "unlink"));
+          const cls = ["blx-popover-hint", hint.safe ? "blx-hint-safe" : "blx-hint-warning"];
+          frag.append(createDiv({ cls, text: hint.text }));
+          // Disables hint menu-item so clicking it doesn't close the menu.
+          menu.addItem((item) => item.setSection(section).setTitle(frag).setIsLabel(true).setDisabled(true).setIcon(hint.safe ? "link" : "unlink"));
         }
       }
       const rect = rename.getBoundingClientRect();

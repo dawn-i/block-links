@@ -63,18 +63,31 @@
 	border-radius: var(--button-radius);
 }
 
-.blx-popover-hint {
-	color: var(--text-muted);
-	font-size: var(--font-ui-smaller);
-	padding-left: var(--size-4-2);
-	white-space: normal;
-	width: 16em;
+.menu-item:has(.blx-popover-hint) {
+	align-items: flex-start;
+	padding-left: 1em;
+}
+
+.menu-item:has(.blx-hint-warning) {
+	--blx-hint-color: var(--text-warning);
+}
+
+.menu-item:has(.blx-hint-safe) {
+	--blx-hint-color: var(--text-success);
 }
 
 /* Unhides menu icons. */
 .menu.mod-no-icon .menu-item:has(.blx-popover-hint) .menu-item-icon {
-	color: var(--text-muted);
+	color: var(--blx-hint-color, var(--text-muted));
 	display: flex;
+	width: var(--font-ui-smaller);
+}
+
+.blx-popover-hint {
+	color: var(--blx-hint-color, var(--text-muted));
+	font-size: var(--font-ui-smaller);
+	max-width: 15em;
+	white-space: normal;
 }
 
 .blx-popover-subtitle {
