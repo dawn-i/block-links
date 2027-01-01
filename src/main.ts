@@ -61,7 +61,7 @@ export default class BlockLinksPlugin extends Plugin {
   }
 
   onunload() {
-    // Cleans up in case popover is still open.
+    // Cleans up in case the popover is still open.
     closePopover();
   }
 
@@ -101,14 +101,14 @@ export default class BlockLinksPlugin extends Plugin {
       openRenameDialog(view, t.line, kind);
     };
 
-    // Offers heading and/or block-ID rename dialogs according to the line's incoming-link types.
+    // Offers heading and/or block-ID rename dialogs according to the incoming-link kinds.
     const idCount = t.refs.filter((r) => r.viaBlock).length;
     const headingCount = t.refs.length - idCount;
     const viaId = idCount > 0;
     const viaHeading = t.kind === "heading" && headingCount > 0;
     const plural = (n: number, type: "heading" | "block") => `${n} ${type} link${n === 1 ? "" : "s"}`;
 
-    // Shows hints in Rename menu when renaming could leave behind links.
+    // Shows hints when renaming will leave behind links.
     const hintsHeading = [
       { text: `Changing the ^block-ID at the end will break ${plural(idCount, "block")}.` },
       { text: `Changing only the heading text keeps all links working.`, safe: true },
@@ -126,7 +126,8 @@ export default class BlockLinksPlugin extends Plugin {
 
     showPopover(this.app, {
       anchor: t.anchor,
-      title: t.title,
+      heading: t.kind === "heading" ? t.title : undefined,
+      blockId: t.kind === "block" ? t.title : viaHeading ? t.refs.find((r) => r.viaBlock)?.viaBlock : undefined,
       refs: t.refs,
       currentPath: view?.file?.path,
       hoverSource: this.manifest.id,

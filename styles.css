@@ -89,18 +89,22 @@
 	white-space: normal;
 }
 
+/* Caps hint width except on phone, because narrow windows open the non-native menu in a wide bottom pop-up. */
 body:not(.is-phone) .blx-popover-hint {
 	max-width: 15em;
 }
 
 .blx-popover-subtitle {
-	color: var(--text-faint);
+	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
 	flex: none;
-	margin-bottom: var(--blx-popover-spacing);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.blx-popover-subtitle:has(+ .blx-popover-list) {
+	margin-bottom: var(--blx-popover-spacing);
 }
 
 .blx-popover-list {

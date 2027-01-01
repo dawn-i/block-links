@@ -3,22 +3,25 @@ import { IncomingRef } from "./linkIndex";
 
 export interface PopoverOptions {
   anchor: HTMLElement;
-  title: string;
+  /** The heading name. */
+  heading?: string;
+  /** The block ID. */
+  blockId?: string;
   refs: IncomingRef[];
-  /** The registered `hover-link` source; for letting Page preview's per-source settings apply to link rows. */
+  /** The registered `hover-link` source, for applying Page preview's per-source settings to link rows. */
   hoverSource?: string;
-  /** The note the popover opened from; for including in this-note group. */
+  /** The note the popover opened from, for making the this-note group. */
   currentPath?: string;
-  /** Opened by a mouse click; for hiding the keyboard focus-highlight until a key is pressed. */
+  /** Opened by a mouse click, for hiding the keyboard focus-highlight until a key is pressed. */
   pointer?: boolean;
-  /** The available rename kinds; for running the appropriate dialog or opening a menu to select from. */
+  /** The available rename kinds, for running the appropriate dialog or opening a menu to select from. */
   renames: RenameChoice[];
 }
 
 export interface RenameChoice {
   label: string;
   run: () => void;
-  /** Menu hints; for warning when a rename will break links. */
+  /** Menu hints, for warning when a rename will break links. */
   hints?: { text: string; safe?: boolean }[];
 }
 
@@ -27,7 +30,7 @@ let cleanup: (() => void) | null = null;
 
 const scrollbarWidths = new WeakMap<Document, number>();
 
-/** Measures scrollbar width once per document. */
+/** Measures scrollbar width once per document, for offsetting the popover's right edge. */
 function scrollbarWidth(doc: Document): number {
   let width = scrollbarWidths.get(doc);
   if (width === undefined) {
@@ -43,7 +46,7 @@ function scrollbarWidth(doc: Document): number {
 const CONTEXT_LIMIT = 160;
 
 /**
- Shows a link's line as context, with the link in a `blx-popover-match` span. Windows a long line around the link, with `...` at cutoffs. Falls back to plain, start-truncated text when the link isn't where the index says (e.g., the note changed since it was indexed).
+ Shows the link's line for context. Places the link in a `blx-popover-match` span. Windows long context around the link, with `...` for cutoffs. Falls back to plain, start-truncated text when the link isn't where the index says, e.g., the note changed since it was indexed.
  */
 function renderContext(el: HTMLElement, line: string, ref: IncomingRef) {
   const lead = line.length - line.trimStart().length;
@@ -56,7 +59,7 @@ function renderContext(el: HTMLElement, line: string, ref: IncomingRef) {
 
   const end = start + ref.original.length;
   const match = ref.original.length > CONTEXT_LIMIT ? ref.original.slice(0, CONTEXT_LIMIT - 3) + "..." : ref.original;
-  // Splits the remaining room around the link, giving unused room on one side to the other.
+  // Splits any remaining room around the link, giving unused room to the other side.
   const room = Math.max(CONTEXT_LIMIT - match.length, 0);
   const availAfter = text.length - end;
   const before = Math.min(start, Math.max(Math.floor(room / 2), room - availAfter));
@@ -87,9 +90,9 @@ export function showPopover(app: App, opts: PopoverOptions) {
   // Owns the page preview shown for a hovered link.
   const hoverParent: HoverParent = { hoverPopover: null };
 
-  // Keeps a reference to the split-rename menu if it's open. For closing the menu when an outside click closes the popover.
+  // Keeps a reference to the rename menu if it's open, for closing the menu when an outside click closes the popover.
   let renameMenu: Menu | null = null;
-  // Flags when the renameMenu is hidden. For keeping the popover open when Escape closes the menu.
+  // Flags when the renameMenu is hidden, for keeping the popover open when Escape closes the menu.
   let menuJustHid = false;
 
   const el = doc.createElement("div");
@@ -105,7 +108,7 @@ export function showPopover(app: App, opts: PopoverOptions) {
     e.preventDefault();
     closePopover();
   });
-  // Closes popver on and cancels scrim `touchend` to prevent tap from also reaching the editor. For iPad.
+  // Closes popver on and cancels scrim `touchend` to prevent the tap from also reaching the editor, for iPad.
   scrim?.addEventListener(
     "touchend",
     (e) => {
@@ -153,7 +156,7 @@ export function showPopover(app: App, opts: PopoverOptions) {
           const frag = document.createDocumentFragment();
           const cls = ["blx-popover-hint", hint.safe ? "blx-hint-safe" : "blx-hint-warning"];
           frag.append(createDiv({ cls, text: hint.text }));
-          // Disables hint menu-item so clicking it doesn't close the menu.
+          // Disables the hint menu item so clicking it doesn't close the menu.
           menu.addItem((item) => item.setSection(section).setTitle(frag).setIsLabel(true).setDisabled(true).setIcon(hint.safe ? "link" : "unlink"));
         }
       }
@@ -167,7 +170,8 @@ export function showPopover(app: App, opts: PopoverOptions) {
     close.addEventListener("click", () => closePopover());
   }
 
-  el.createDiv({ cls: "blx-popover-subtitle", text: opts.title });
+  if (opts.heading) el.createDiv({ cls: "blx-popover-subtitle blx-popover-heading", text: opts.heading });
+  if (opts.blockId) el.createDiv({ cls: "blx-popover-subtitle blx-popover-blockid", text: opts.blockId });
 
   const list = el.createDiv({ cls: "blx-popover-list" });
 
@@ -189,7 +193,7 @@ export function showPopover(app: App, opts: PopoverOptions) {
       a.file.path.localeCompare(b.file.path)
   );
 
-  // Each row's follow action, so Enter can pass along modifier keys the way a click would.
+  // Sets each row's follow action, so Enter can pass along modifier keys the way a click would.
   const followers = new Map<HTMLElement, (e: MouseEvent | KeyboardEvent) => void>();
 
   for (const { file, refs } of sorted) {
@@ -223,7 +227,7 @@ export function showPopover(app: App, opts: PopoverOptions) {
         }
       }
 
-      // Starts with just the link, which renders in the match style, until the line loads.
+      // Starts with just the link, rendered in the match style, until the line loads.
       const ctx = row.createDiv({ cls: "blx-popover-context" });
       if (isFrontmatter) ctx.appendText(`${ref.frontmatterKey}: `);
       ctx.createSpan({ cls: "blx-popover-match", text: ref.original });
@@ -416,7 +420,7 @@ export function showPopover(app: App, opts: PopoverOptions) {
   cleanup = () => {
     // `hide` isn't in the public typings.
     (hoverParent.hoverPopover as unknown as { hide?: () => void } | null)?.hide?.();
-    // Closes menu on outside mouse events, otherwise a cancelled scrim `touchend` would leave the split-rename menu open.
+    // Closes menu on outside mouse events, otherwise a cancelled scrim `touchend` leaves the split-rename menu open.
     renameMenu?.hide();
     app.keymap.popScope(scope);
     doc.removeEventListener("mousedown", onDown, true);
